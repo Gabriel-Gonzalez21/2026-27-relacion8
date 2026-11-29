@@ -61,9 +61,32 @@ function inicioCuerpo(string $cabecera, array $barraUbi=[])
                 <h1 id="titulo"><?php echo $cabecera;?></h1>
             </header>
             
+
             <div id="barraLogin">
-                
+                <?php
+
+                if ($acceso->hayUsuario()) {
+
+                ?>
+
+                    Bienvenido <?= $acceso->getNombre() ?>
+
+                    <a href="/aplicacion/acceso/logout.php">Cerrar sesión</a>
+
+                <?php
+
+                } else {
+
+                ?>
+                    <a href="/aplicacion/acceso/login.php">Iniciar sesión</a>
+
+                <?php
+
+                }
+                ?>
             </div>
+                
+
             <div id="barraMenu">
                 <ul>
                     <!--  -->
@@ -73,7 +96,7 @@ function inicioCuerpo(string $cabecera, array $barraUbi=[])
                     }
                     ?>
                 </ul>
-                <a href="../../aplicacion/personalizar/pruebas.php">Pruebas</a>
+                <!--<a href="../../aplicacion/personalizar/pruebas.php">Pruebas</a>-->
                  
                 
             </div>

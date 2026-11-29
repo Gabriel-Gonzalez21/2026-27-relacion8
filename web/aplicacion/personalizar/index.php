@@ -1,79 +1,64 @@
 <?php
 include_once(dirname(__FILE__) . "/../../cabecera.php");
-//controlador
+
+// Solo usuarios validados
+if (!$acceso->hayUsuario()) {
+    paginaError("Debe iniciar sesión para acceder a esta página");
+    exit;
+}
 
 $barraUbi = [
     [
         "TEXTO" => "Inicio",
-        "LINK"  => "/index.php"
+        "LINK" => "/index.php"
     ],
     [
-        "TEXTO" => "inicio",
-        "LINK"  => ""
+        "TEXTO" => "paginaPersonalizada",
+        "LINK" => ""
     ]
 ];
 
-//Color texto (por defecto negro si no existe la cookie)
-if (isset($_COOKIE["colorTexto"])) {
-    $colorTexto = $_COOKIE["colorTexto"];
-}else {
-    $colorTexto = "black";
-}
+// Color texto
+$colorTexto = $_COOKIE["colorTexto"] ?? "black";
 
-//Color fondo (por defecto blanco si no existe la cookie)
-if (isset($_COOKIE["colorFondo"])) {
-    $colorFondo = $_COOKIE["colorFondo"];
-}else {
-    $colorFondo = "white";
-}
+// Color fondo
+$colorFondo = $_COOKIE["colorFondo"] ?? "white";
 
-
-//Contador visitas
-if (isset($_COOKIE["contador"])) {
-    $contador = $_COOKIE["contador"];
-}else {
-    $contador = 0;
-}
+// Contador
+$contador = $_COOKIE["contador"] ?? 0;
 $contador++;
-//guardar contador en la cookie y caduca dentro de un año
 setcookie("contador", $contador, time() + 365 * 24 * 60 * 60);
 
-
-
-//dibuja la plantilla de la vista
+// Dibuja la plantilla
 inicioCabecera("Relación 8: Sesiones, seguridad");
 cabecera($colorTexto, $colorFondo);
 finCabecera();
-inicioCuerpo("Relación 8: Sesiones, seguridad");
-cuerpo($contador);  //llamo a la vista
-finCuerpo();
-// **********************************************************
 
-//vista
+inicioCuerpo("Relación 8: Sesiones, seguridad", $barraUbi);
+cuerpo($contador);
+finCuerpo();
+
+// *********************************
+// Vista
+
 function cabecera($colorTexto, $colorFondo)
 {
 ?>
-<style>
-
-#documento {
-    color: <?= $colorTexto ?>;
-    background-color: <?= $colorFondo ?>;
-}
-
-</style>
+    <style>
+        #documento {
+            color: <?= $colorTexto ?>;
+            background-color: <?= $colorFondo ?>;
+        }
+    </style>
 <?php
 }
 
-
-
-//vista
 function cuerpo($contador)
 {
 ?>
     <h1>Página personalizada</h1>
-    <br><br>
-    <p>Numero de visitas: <?= $contador ?></p>
-
-    <a href="personalizar.php">Acceso a personalizar</a><br>
+    <p>Número de visitas: <?= $contador ?></p>
+    <br>
+    <a href="personalizar.php">Configurar colores</a>
 <?php
 }
