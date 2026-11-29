@@ -13,6 +13,8 @@ $barraUbi = [
     ]
 ];
 
+
+
 $errores = [];
 
 //Al pulsar en guardar
@@ -28,7 +30,25 @@ if(isset($_POST["login"])){
         $errores["password"] = "El campo contraseña no puede estar vacío";
     }
 
-    $login = $_POST["password"];
+
+    //validacion de usuario
+    if (count($errores) == 0) {
+
+        if (!$acl->esValido($usuario, $password)) {
+
+            $errores["login"] = "Usuario o contraseña incorrectos";
+
+        }else {
+
+            $codUsuario = $acl->getCodUsuario($usuario);
+
+            $acceso->registrarUsuario($usuario, $acl->getNombre($codUsuario), $acl->getPermisos($codUsuario));
+
+            header("Location: /index.php");
+            exit;
+        }
+    }
+
 }
 
 
@@ -54,14 +74,19 @@ function cuerpo($errores)
     
     <h1>Login</h1>
 
+    <!--Error general-->
+    <?php
+        if (isset($errores["login"])) {
+            echo $errores["login"];
+        }
+    ?>
+
     <form action="" method="post">
         <label for="">Usuario:</label>
         <input type="text" name="usuario">
             <?php 
-            if (count($errores) > 0){
-            ?>    
-                <?= $errores["usuario"] ?>
-            <?php 
+            if (isset($errores["usuario"])) {
+                echo $errores["usuario"];
             }
             ?>
 
@@ -71,10 +96,8 @@ function cuerpo($errores)
         <label for="">Contraseña:</label>
         <input type="password" name="password">
             <?php 
-            if (count($errores) > 0){
-            ?>    
-                <?= $errores["password"] ?>
-            <?php 
+            if (isset($errores["password"])) {
+                echo $errores["password"];
             }
             ?>
         <br>

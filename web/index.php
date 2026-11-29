@@ -1,31 +1,56 @@
 <?php
-
-//redirección automática a index.php
-header("Location: aplicacion/personalizar/index.php");
-
-
 include_once(dirname(__FILE__) . "/cabecera.php");
-//controlador
 
-$usuario=getenv("MYSQL_USER");
+// controlador
+$barraUbi = [
+    [
+        "TEXTO" => "Inicio",
+        "LINK"  => ""
+    ]
+];
 
-//dibuja la plantilla de la vista
-inicioCabecera("TIENDA");
+
+// Contador visitas
+$contador = $_COOKIE["contador"] ?? 0;
+$contador++;
+setcookie("contador", $contador, time() + 365 * 24 * 60 * 60);
+
+
+// dibuja la plantilla
+inicioCabecera("Relación 8: Sesiones, seguridad");
 cabecera();
 finCabecera();
-inicioCuerpo("TIENDA");
-cuerpo();  //llamo a la vista
+
+inicioCuerpo("Relación 8: Sesiones, seguridad", $barraUbi);
+cuerpo($contador, $acceso);
 finCuerpo();
-// **********************************************************
 
-//vista
-function cabecera() {}
 
-//vista
-function cuerpo()
+// **********************************
+// vista
+
+function cabecera()
+{
+}
+
+function cuerpo($contador, $acceso)
 {
 ?>
-    <br><br>
-    <a href="./aplicacion/principal/pruebas.php">Acceso a pruebas</a><br>
+    <h1>Página principal</h1>
+    <p>Número de visitas: <?= $contador ?></p>
+    <br>
+
+    <?php if (!$acceso->hayUsuario()) { ?>
+        <a href="/aplicacion/acceso/login.php">Acceso a login</a>
+    <?php } else { ?>
+        <a href="/aplicacion/texto/verTextos.php">Acceso a textos</a>
+        <br>
+        <a href="/aplicacion/personalizar/index.php">Acceso a personalizar</a>
+
+        <?php if ($acceso->puedePermiso(1)) { ?>
+            <br>
+            <a href="/aplicacion/personalizar/personalizar.php">Configurar colores</a>
+        <?php } ?>
+    <?php } ?>
 <?php
 }

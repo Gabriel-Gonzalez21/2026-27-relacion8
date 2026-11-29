@@ -2,13 +2,24 @@
 include_once(dirname(__FILE__) . "/../../cabecera.php");
 //controlador
 
+//restringir acceso con permiso 1 
+if (!$acceso->hayUsuario() || !$acceso->puedePermiso(1)) {
+    paginaError("No tiene permisos para acceder");
+    exit;
+}
+
+
 $barraUbi = [
     [
         "TEXTO" => "Inicio",
         "LINK"  => "/index.php"
     ],
     [
-        "TEXTO" => "perosnalizar",
+        "TEXTO" => "paginaPersonalizada",
+        "LINK" => "/aplicacion/personalizar/index.php"
+    ],
+    [
+        "TEXTO" => "personalizar",
         "LINK"  => ""
     ]
 ];
@@ -35,7 +46,7 @@ $colorFondo =  $_COOKIE["colorFondo"] ?? "white";
 inicioCabecera("Relación 8: Sesiones, seguridad");
 cabecera($colorTexto, $colorFondo);
 finCabecera();
-inicioCuerpo("Relación 8: Sesiones, seguridad");
+inicioCuerpo("Relación 8: Sesiones, seguridad", $barraUbi);
 cuerpo($colorTexto, $colorFondo);  //llamo a la vista
 finCuerpo();
 // **********************************************************

@@ -3,13 +3,22 @@ include_once(dirname(__FILE__) . "/../../cabecera.php");
 
 //controlador
 
+//restringir acceso sin login
+if (!$acceso->hayUsuario()) {
+    paginaError("Debe iniciar sesión para acceder a esta página");
+    exit;
+}
+
+
+
+
 $barraUbi = [
     [
         "TEXTO" => "Inicio",
         "LINK"  => "/index.php"
     ],
     [
-        "TEXTO" => "inicio",
+        "TEXTO" => "verTexto",
         "LINK"  => ""
     ]
 ];
@@ -52,7 +61,7 @@ if (isset($_POST["limpiar"])) {
 inicioCabecera("Relación 8: Sesiones, seguridad");
 cabecera();
 finCabecera();
-inicioCuerpo("Relación 8: Sesiones, seguridad");
+inicioCuerpo("Relación 8: Sesiones, seguridad", $barraUbi);
 cuerpo($textos);  //llamo a la vista
 finCuerpo();
 // **********************************************************
