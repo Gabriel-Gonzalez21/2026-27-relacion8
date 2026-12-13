@@ -43,7 +43,7 @@ function cuerpo($contador, $acceso)
     <?php if (!$acceso->hayUsuario()) { ?>
         <a href="/aplicacion/acceso/login.php">Acceso a login</a>
     <?php } else { ?>
-        <a href="/aplicacion/texto/verTextos.php">Acceso a textos</a>
+        <a href="/aplicacion/usuarios/index.php">Acceso a usuarios</a>
         <br>
         <a href="/aplicacion/personalizar/index.php">Acceso a personalizar</a>
 
