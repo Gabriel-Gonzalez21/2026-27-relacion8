@@ -1,112 +1,146 @@
 <?php
+
 include_once(dirname(__FILE__) . "/../../cabecera.php");
-require_once(dirname(__FILE__) . "/../config/acceso_bd.php");
+include_once(RUTABASE . "/aplicacion/config/acceso_bd.php");
 
-//acceso solo permisos 2 o 3
-if (!$acceso->puedePermiso(2) && !$acceso->puedePermiso(3)) {
-    paginaError("Acceso no permitido"); exit;
+//CONTROLADOR
+
+if (!$acceso->hayUsuario() || !$acceso->puedePermiso(2) /*|| !$acceso->puedePermiso(3)*/) {
+    paginaError("No tiene permisos para acceder");
+    exit;
 }
 
-// Conexión
-$bd = new mysqli($servidor, $usuario, $contraseña, $baseDeDatos);
-if ($bd->connect_errno) {
-    die("Error de conexión: " . $bd->connect_error);
-}
-$bd->set_charset("utf8");
+$errores = [];
 
-$mensaje = "";
-$nick = $nombre = $provincia = $nif = $direccion = $poblacion = $cp = $fecha_nacimiento = "";
-$borrado = 0;
+$nick = "";
+$nombre = "";
+$nif = "";
+$direccion = "";
+$poblacion = "";
+$provincia = "";
+$cp = "";
+$fecha_nacimiento = "";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $nick            = trim($_POST["nick"] ?? "");
-    $nif             = trim($_POST["nif"] ?? "");
-    $nombre          = trim($_POST["nombre"] ?? "");
-    $direccion       = trim($_POST["direccion"] ?? "");
-    $poblacion       = trim($_POST["poblacion"] ?? "");
-    $provincia       = trim($_POST["provincia"] ?? "");
-    $cp              = trim($_POST["cp"] ?? "00000");
-    $fecha_nacimiento= trim($_POST["fecha_nacimiento"] ?? null);
-    $borrado         = isset($_POST["borrado"]) ? 1 : 0;
+if (isset($_POST["guardar"])) {
+    $nick = trim($_POST["nick"]);
+    $nombre = trim($_POST["nombre"]);
+    $nif = trim($_POST["nif"]);
+    $direccion = trim($_POST["direccion"]);
+    $poblacion = trim($_POST["poblacion"]);
+    $provincia = trim($_POST["provincia"]);
+    $cp = trim($_POST["cp"]);
+    $fecha_nacimiento = trim($_POST["fecha_nacimiento"]);
 
-    // Gestión de foto
-    $fotoNombre = "default.png"; // foto por defecto
-    if (isset($_FILES["foto"]) && $_FILES["foto"]["error"] === UPLOAD_ERR_OK) {
-        $ext = pathinfo($_FILES["foto"]["name"], PATHINFO_EXTENSION);
-        $fotoNombre = bin2hex(random_bytes(10)) . "." . $ext; 
-        $destino = dirname(__FILE__) . "/../../imagenes/fotos/" . $fotoNombre;
-        move_uploaded_file($_FILES["foto"]["tmp_name"], $destino);
+    //VALIDACIONES
+    if ($nick == "") {
+        $errores["nick"] = "Debe indicar un nick";
     }
 
-    if ($nick === "" || $nombre === "" || $provincia === "") {
-        $mensaje = "Nick, nombre y provincia son obligatorios.";
-    } else {
-        $stmt = $bd->prepare("INSERT INTO usuarios 
-            (nick, nombre, nif, direccion, poblacion, provincia, CP, fecha_nacimiento, borrado, foto) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->bind_param("ssssssssds", 
-            $nick, $nombre, $nif, $direccion, $poblacion, $provincia, $cp, $fecha_nacimiento, $borrado, $fotoNombre
-        );
-        if ($stmt->execute()) {
-            $nuevoCod = $stmt->insert_id;
-            header("Location: verUsuario.php?cod=" . $nuevoCod);
-            exit;
-        } else {
-            $mensaje = "Error al insertar: " . $bd->error;
-        }
-        $stmt->close();
+    if ($nombre == "") {
+        $errores["nombre"] = "Debe indicar un nombre";
+    }
+
+    if ($cp != "" && mb_strlen($cp) != 5) {
+        $errores["cp"] = "CP incorrecto";
+    }
+
+    $conexion = new mysqli($servidor, $usuario, $contraseña, $baseDeDatos);
+
+    //Verificar si el nick es repetido
+    $sql = "SELECT * FROM usuarios WHERE nick='$nick'";
+    $resultado = $conexion->query($sql);
+
+    if ($resultado->num_rows > 0) {
+        $errores["nick"] = "Ese nick ya existe";
+    }
+
+    //INSERT
+    if (count($errores) == 0) {
+        $sql = "INSERT INTO usuarios (nick, nombre, nif, direccion, poblacion, provincia, cp, fecha_nacimiento) 
+                VALUES ('$nick', '$nombre', '$nif', '$direccion', '$poblacion', '$provincia', '$cp', '$fecha_nacimiento')";
+
+        $conexion->query($sql);
+        $id = $conexion->insert_id;
+
+        header("Location: verUsuario.php?cod=" . $id);
+        exit;
     }
 }
 
-// Plantilla
+//PLANTILLA
+
 inicioCabecera("Nuevo usuario");
+cabecera();
 finCabecera();
-inicioCuerpo("Añadir usuario");
-cuerpo($mensaje, $nick, $nif, $nombre, $direccion, $poblacion, $provincia, $cp, $fecha_nacimiento, $borrado);
+
+inicioCuerpo("Nuevo usuario");
+cuerpo($errores, $nick, $nombre, $nif, $direccion, $poblacion, $provincia, $cp, $fecha_nacimiento);
 finCuerpo();
 
-$bd->close();
+//**********************************************************
 
-//-----------------Vista--------------------------------------
-function cuerpo(string $mensaje, string $nick, string $nif, string $nombre, string $direccion, string $poblacion, string $provincia, string $cp, string $fecha_nacimiento, int $borrado) {
+function cabecera()
+{
+}
+
+function cuerpo(
+    array $errores,
+    string $nick,
+    string $nombre,
+    string $nif,
+    string $direccion,
+    string $poblacion,
+    string $provincia,
+    string $cp,
+    string $fecha_nacimiento
+) {
 ?>
-<?php if ($mensaje): ?>
-    <p style="color:red;"><?= htmlspecialchars($mensaje) ?></p>
-<?php endif; ?>
+    <h1>Nuevo usuario</h1>
 
-<form method="post" enctype="multipart/form-data">
-    <label>Nick:</label>
-    <input type="text" name="nick" value="<?= htmlspecialchars($nick) ?>" required><br><br>
+    <form action="" method="post">
+        Nick:
+        <input type="text" name="nick" value="<?= $nick ?>">
+        <br>
+        <?= $errores["nick"] ?? "" ?>
+        <br><br>
 
-    <label>Nombre:</label>
-    <input type="text" name="nombre" value="<?= htmlspecialchars($nombre) ?>" required><br><br>
+        Nombre:
+        <input type="text" name="nombre" value="<?= $nombre ?>">
+        <br>
+        <?= $errores["nombre"] ?? "" ?>
+        <br><br>
 
-    <label>NIF:</label>
-    <input type="text" name="nif" value="<?= htmlspecialchars($nif) ?>"><br><br>
+        NIF:
+        <input type="text" name="nif" value="<?= $nif ?>">
+        <br><br>
 
-    <label>Dirección:</label>
-    <input type="text" name="direccion" value="<?= htmlspecialchars($direccion) ?>"><br><br>
+        Dirección:
+        <input type="text" name="direccion" value="<?= $direccion ?>">
+        <br><br>
 
-    <label>Población:</label>
-    <input type="text" name="poblacion" value="<?= htmlspecialchars($poblacion) ?>"><br><br>
+        Población:
+        <input type="text" name="poblacion" value="<?= $poblacion ?>">
+        <br><br>
 
-    <label>Provincia:</label>
-    <input type="text" name="provincia" value="<?= htmlspecialchars($provincia) ?>" required><br><br>
+        Provincia:
+        <input type="text" name="provincia" value="<?= $provincia ?>">
+        <br><br>
 
-    <label>Código Postal:</label>
-    <input type="text" name="cp" value="<?= htmlspecialchars($cp) ?>"><br><br>
+        CP:
+        <input type="text" name="cp" value="<?= $cp ?>">
+        <br>
+        <?= $errores["cp"] ?? "" ?>
+        <br><br>
 
-    <label>Fecha de nacimiento:</label>
-    <input type="date" name="fecha_nacimiento" value="<?= htmlspecialchars($fecha_nacimiento) ?>"><br><br>
+        Fecha nacimiento:
+        <input type="date" name="fecha_nacimiento" value="<?= $fecha_nacimiento ?>">
+        <br><br>
 
-    <label>Borrado:</label>
-    <input type="checkbox" name="borrado" value="1" <?= $borrado ? "checked" : "" ?>><br><br>
+        <button type="submit" name="guardar">Guardar</button>
+    </form>
 
-    <label>Foto:</label>
-    <input type="file" name="foto" accept="image/*"><br><br>
+    <br>
 
-    <input type="submit" value="Guardar">
     <a href="index.php">Cancelar</a>
-</form>
 <?php
 }
