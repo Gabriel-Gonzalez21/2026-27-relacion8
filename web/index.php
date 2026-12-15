@@ -17,11 +17,11 @@ setcookie("contador", $contador, time() + 365 * 24 * 60 * 60);
 
 
 // dibuja la plantilla
-inicioCabecera("Relación 8: Sesiones, seguridad");
+inicioCabecera("Relación 9: BD");
 cabecera();
 finCabecera();
 
-inicioCuerpo("Relación 8: Sesiones, seguridad", $barraUbi);
+inicioCuerpo("Relación 9: BD", $barraUbi);
 cuerpo($contador, $acceso);
 finCuerpo();
 
@@ -43,7 +43,7 @@ function cuerpo($contador, $acceso)
     <?php if (!$acceso->hayUsuario()) { ?>
         <a href="/aplicacion/acceso/login.php">Acceso a login</a>
     <?php } else { ?>
-        <a href="/aplicacion/texto/verTextos.php">Acceso a textos</a>
+        <a href="/aplicacion/usuarios/index.php">Acceso a usuarios</a>
         <br>
         <a href="/aplicacion/personalizar/index.php">Acceso a personalizar</a>
 

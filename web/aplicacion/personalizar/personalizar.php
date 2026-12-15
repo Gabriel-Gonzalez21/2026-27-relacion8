@@ -43,10 +43,10 @@ $colorFondo =  $_COOKIE["colorFondo"] ?? "white";
 
 
 //dibuja la plantilla de la vista
-inicioCabecera("Relación 8: Sesiones, seguridad");
+inicioCabecera("Relación 9: BD");
 cabecera($colorTexto, $colorFondo);
 finCabecera();
-inicioCuerpo("Relación 8: Sesiones, seguridad", $barraUbi);
+inicioCuerpo("Relación 9: BD", $barraUbi);
 cuerpo($colorTexto, $colorFondo);  //llamo a la vista
 finCuerpo();
 // **********************************************************

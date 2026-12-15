@@ -30,11 +30,11 @@ $contador++;
 setcookie("contador", $contador, time() + 365 * 24 * 60 * 60);
 
 // Dibuja la plantilla
-inicioCabecera("Relación 8: Sesiones, seguridad");
+inicioCabecera("Relación 9: BD");
 cabecera($colorTexto, $colorFondo);
 finCabecera();
 
-inicioCuerpo("Relación 8: Sesiones, seguridad", $barraUbi);
+inicioCuerpo("Relación 9: BD", $barraUbi);
 cuerpo($contador);
 finCuerpo();
 
