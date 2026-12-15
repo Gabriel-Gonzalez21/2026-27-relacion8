@@ -78,7 +78,6 @@ function cuerpo(array $usuarios, $acceso)
             <option value="0">Activo</option>
             <option value="1">Borrado</option>
         </select>
-        <input type="submit" value="Filtrar">
 
         <label for="">Ordenar por:</label>
         <select name="orden">
@@ -87,10 +86,13 @@ function cuerpo(array $usuarios, $acceso)
             <option value="provincia">Provincia</option>
             <option value="fecha_nacimiento">Fecha nacimiento</option>
         </select>
+
+        <input type="submit" value="Filtrar">
     </form>
 
-
-    <a href="nuevoUsuario.php">Añadir nuevo usuario</a>
+    <?php if($acceso->puedePermiso(2)): ?>
+        <a href="nuevoUsuario.php">Añadir nuevo usuario</a>
+    <?php endif; ?>
 
     <h1>Usuarios</h1>
 
@@ -100,6 +102,7 @@ function cuerpo(array $usuarios, $acceso)
             <th>Nombre</th>
             <th>NIF</th>
             <th>Provincia</th>
+            <th>Poblacion</th>
         </tr>
 
         <?php foreach ($usuarios as $usuario) { ?>
@@ -108,6 +111,7 @@ function cuerpo(array $usuarios, $acceso)
                 <td><?= $usuario["nombre"] ?></td>
                 <td><?= $usuario["nif"] ?></td>
                 <td><?= $usuario["provincia"] ?></td>
+                <td><?= $usuario["poblacion"] ?></td>
                 <td>
                 <a href="verUsuario.php?cod=<?= $usuario['cod_usuario'] ?>">Ver</a>
                 <?php if ($acceso->puedePermiso(2)): ?> <!--CAMBIAR ESTO A PERMSISO 3-->

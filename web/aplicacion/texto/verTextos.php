@@ -58,10 +58,10 @@ if (isset($_POST["limpiar"])) {
 
 
 //dibuja la plantilla de la vista
-inicioCabecera("Relación 8: Sesiones, seguridad");
+inicioCabecera("Relación 9: BD");
 cabecera();
 finCabecera();
-inicioCuerpo("Relación 8: Sesiones, seguridad", $barraUbi);
+inicioCuerpo("Relación 9: BD", $barraUbi);
 cuerpo($textos);  //llamo a la vista
 finCuerpo();
 // **********************************************************

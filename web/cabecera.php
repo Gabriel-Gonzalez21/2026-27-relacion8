@@ -32,6 +32,7 @@ spl_autoload_register(function ($clase) {
 
 include(RUTABASE."/aplicacion/plantilla/plantilla.php");
 include_once(RUTABASE."/scripts/librerias/validacion.php");
+include(RUTABASE . "/aplicacion/config/acceso_bd.php");
 
 //Sesion creada para usarla en diferentes paginas
 if (session_status() == PHP_SESSION_NONE) {
@@ -39,13 +40,12 @@ if (session_status() == PHP_SESSION_NONE) {
 }
 
 
-
-
-
 //creo todos los objetos que necesita mi aplicación
 
-$acl = new ACLArray();
+$acl = new ACLBD($servidor, $usuario, $contraseña, $baseDeDatos);
 $acceso = new Acceso();
+
+
 
 
 /*Estas constantes contienen un array de los colores posibles para

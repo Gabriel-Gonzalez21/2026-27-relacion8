@@ -5,6 +5,13 @@ include_once(RUTABASE . "/aplicacion/config/acceso_bd.php");
 
 // CONTROLADOR
 
+$barraUbi = [
+    ["TEXTO" => "Inicio", "LINK" => "/index.php"],
+    ["TEXTO" => "Usuarios", "LINK" => "/aplicacion/usuarios/index.php"],
+    ["TEXTO" => "Ver usuarios", "LINK" => ""]
+];
+
+
 if (!$acceso->hayUsuario() || !$acceso->puedePermiso(2)) {
     paginaError("No tiene permisos para acceder");
     exit;
@@ -35,7 +42,7 @@ inicioCabecera("Ver usuario");
 cabecera();
 finCabecera();
 
-inicioCuerpo("Ver usuario");
+inicioCuerpo("Ver usuario", $barraUbi);
 cuerpo($usuario, $acceso);
 finCuerpo();
 

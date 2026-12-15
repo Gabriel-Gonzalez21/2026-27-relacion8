@@ -1,0 +1,7 @@
+Usuario: administrador
+Contraseña: admin
+Rol: administradores
+
+Usuario: alumno
+Contraseña: alum
+Rol: normales
